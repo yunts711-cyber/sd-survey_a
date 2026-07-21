@@ -58,6 +58,42 @@
     outline: none;
   }
 
+  /* 参加者番号・動画番号フィールド */
+  .header-right.id-fields {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  .id-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .id-field label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .id-field input {
+    border: 1.5px solid var(--rule);
+    border-radius: 4px;
+    background: var(--paper);
+    font-family: inherit;
+    font-size: 0.95rem;
+    padding: 6px 8px;
+    outline: none;
+    width: 130px;
+  }
+  .id-field input:focus { border-color: var(--accent); }
+  @media (max-width: 480px) {
+    .header { flex-direction: column; align-items: stretch; gap: 0.8rem; }
+    .header-right.id-fields { gap: 0.7rem; width: 100%; }
+    .id-field { flex: 1; min-width: 130px; }
+    .id-field input { width: 100%; }
+  }
+
+
   /* 進捗バー */
   .progress-wrap { margin: 0 0 1.6rem; }
   .progress-label { font-size: 0.72rem; color: var(--ink-faint); font-weight: 700; letter-spacing: 0.05em; margin-bottom: 4px; }
@@ -306,10 +342,14 @@
   <div id="formScreen">
     <div class="header">
       <div class="header-left">視聴後アンケート</div>
-      <div class="header-right">
-        【参加者番号】
-        <div class="id-box">
+      <div class="header-right id-fields">
+        <div class="id-field">
+          <label>【参加者番号】</label>
           <input type="text" id="participantId" placeholder="例：001" maxlength="10" inputmode="numeric">
+        </div>
+        <div class="id-field">
+          <label>【動画番号】</label>
+          <input type="text" id="videoId" placeholder="例：A" maxlength="30">
         </div>
       </div>
     </div>
@@ -523,6 +563,7 @@ document.getElementById('surveyForm').addEventListener('submit', async (e) => {
   e.preventDefault();
 
   const pid = document.getElementById('participantId').value.trim();
+  const videoId = document.getElementById('videoId').value.trim();
   if (!pid) {
     showStatus('参加者番号を入力してください。', 'error');
     document.getElementById('participantId').focus();
@@ -553,7 +594,7 @@ document.getElementById('surveyForm').addEventListener('submit', async (e) => {
     await fetch(GAS_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ pid, part2, part3, q1 }),
+      body: JSON.stringify({ pid, videoId, part2, part3, q1 }),
       mode: 'no-cors',
     });
 
@@ -582,6 +623,7 @@ document.getElementById('btnReset').onclick = () => {
   document.querySelectorAll('input[name="q1"]').forEach(r => r.checked = false);
   document.querySelectorAll('.q4-choice').forEach(c => c.classList.remove('selected'));
   document.getElementById('participantId').value = '';
+  document.getElementById('videoId').value = '';
   updateProgress();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 };
